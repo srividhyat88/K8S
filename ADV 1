@@ -1,0 +1,95 @@
+Alright — let’s break these three down.
+They’re all Kubernetes **scheduling rules**, but each has a different purpose:
+
+---
+
+## **1. Pod Affinity** 👫 (Pods that like each other)
+
+**Goal:** Schedule a pod **close to** another pod (on the same node or in the same topology like zone or rack).
+**Why?** For performance, low latency, or sharing cached data.
+
+**Example:**
+Put frontend pods close to backend pods for faster API calls.
+
+```yaml
+affinity:
+  podAffinity:
+    requiredDuringSchedulingIgnoredDuringExecution:
+    - labelSelector:
+        matchExpressions:
+        - key: app
+          operator: In
+          values:
+          - backend
+      topologyKey: "kubernetes.io/hostname"
+```
+
+Here:
+
+* Looks for pods with label `app=backend`.
+* Schedules the new pod on the **same node** as those pods.
+
+---
+
+## **2. Pod Anti-Affinity** 🙅‍♂️ (Pods that avoid each other)
+
+**Goal:** Avoid scheduling a pod **near** another pod (same node, same zone, etc.).
+**Why?** For **high availability** — so one node failure doesn’t kill all replicas.
+
+**Example:**
+Run each replica of a web app on a **different node**.
+
+```yaml
+affinity:
+  podAntiAffinity:
+    requiredDuringSchedulingIgnoredDuringExecution:
+    - labelSelector:
+        matchExpressions:
+        - key: app
+          operator: In
+          values:
+          - web
+      topologyKey: "kubernetes.io/hostname"
+```
+
+Here:
+
+* Prevents pods with label `app=web` from landing on the same node.
+
+---
+
+## **3. Node Anti-Affinity** 🚫🖥 (Pods avoiding specific nodes)
+
+**Goal:** Avoid certain **nodes** based on their labels.
+**Why?** Security, compliance, or hardware specialization.
+
+**Example:**
+Avoid scheduling on GPU nodes unless needed.
+
+```yaml
+affinity:
+  nodeAffinity:
+    requiredDuringSchedulingIgnoredDuringExecution:
+    - key: gpu
+      operator: NotIn
+      values:
+      - "true"
+```
+
+Here:
+
+* Any node labeled `gpu=true` will be avoided.
+
+---
+
+## **When to Use**
+
+| Feature                | Use Case Example                                       |
+| ---------------------- | ------------------------------------------------------ |
+| **Pod Affinity**       | Co-locate frontend + backend on same node for speed.   |
+| **Pod Anti-Affinity**  | Spread replicas across nodes for resilience.           |
+| **Node Anti-Affinity** | Keep workloads away from sensitive or expensive nodes. |
+
+---
+
+If you want, I can put together a **single YAML manifest** that **combines all three** (pod affinity, pod anti-affinity, and node anti-affinity) so you can use it directly in an interview or lab test. Would you like me to make that?
